@@ -1,10 +1,16 @@
 package main
 
 import (
+	"context"
+	"database/sql"
 	"fmt"
 	"os"
+	"time"
 
 	"github.com/StephenCotterrell/blogaggregator/internal/config"
+	"github.com/StephenCotterrell/blogaggregator/internal/database"
+	"github.com/google/uuid"
+	_ "github.com/lib/pq"
 )
 
 func main() {
@@ -14,11 +20,18 @@ func main() {
 		return
 	}
 
-	s := state{cfg: &cfg}
+	db, err := sql.Open("postgres", cfg.DBURL)
+	if err != nil {
+		fmt.Printf("error connecting to the database: %s", err)
+	}
+	dbQueries := database.New(db)
+
+	s := state{cfg: &cfg, db: dbQueries}
 	cmds := commands{
 		commands: make(map[string]func(*state, command) error),
 	}
 	cmds.register("login", handlerLogin)
+	cmds.register("register", handlerRegister)
 
 	arguments := os.Args
 
@@ -40,6 +53,7 @@ func main() {
 }
 
 type state struct {
+	db  *database.Queries
 	cfg *config.Config
 }
 
@@ -80,7 +94,50 @@ func handlerLogin(s *state, cmd command) error {
 		return fmt.Errorf("login handler requires arguments")
 	}
 
+	if len(cmd.arguments) > 1 {
+		return fmt.Errorf("register handler takes only a single argument")
+	}
+
+	name := cmd.arguments[0]
+	_, err := s.db.GetUser(context.Background(), name)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return fmt.Errorf("user is not registered")
+		}
+		return fmt.Errorf("error checking if user is registered: %w", err)
+	}
+
 	if err := s.cfg.SetUser(cmd.arguments[0]); err != nil {
+		return fmt.Errorf("there was an error setting the user: %w", err)
+	}
+
+	fmt.Printf("user has been set to %s", cmd.arguments[0])
+	return nil
+}
+
+func handlerRegister(s *state, cmd command) error {
+	if len(cmd.arguments) == 0 {
+		return fmt.Errorf("register handler requires arguments")
+	}
+
+	if len(cmd.arguments) > 1 {
+		return fmt.Errorf("register handler takes only a single argument")
+	}
+
+	name := cmd.arguments[0]
+	newUser, err := s.db.CreateUser(context.Background(), database.CreateUserParams{
+		ID:        uuid.New(),
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+		Name:      name,
+	})
+	if err != nil {
+		return fmt.Errorf("error user already exists: %w", err)
+	}
+
+	fmt.Printf("user was registered:\n ID: %v\nCreatedAt: %v\nUpdatedAt: %v\nName: %s\n", newUser.ID, newUser.CreatedAt, newUser.UpdatedAt, newUser.Name)
+
+	if err := s.cfg.SetUser(name); err != nil {
 		return fmt.Errorf("there was an error setting the user: %w", err)
 	}
 
