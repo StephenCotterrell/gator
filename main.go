@@ -33,6 +33,7 @@ func main() {
 	cmds.register("login", handlerLogin)
 	cmds.register("register", handlerRegister)
 	cmds.register("reset", handlerDeleteUsers)
+	cmds.register("users", handlerGetUsers)
 
 	arguments := os.Args
 
@@ -154,6 +155,27 @@ func handlerDeleteUsers(s *state, cmd command) error {
 	err := s.db.DeleteUsers(context.Background())
 	if err != nil {
 		return fmt.Errorf("delete handler unsuccessful")
+	}
+
+	return nil
+}
+
+func handlerGetUsers(s *state, cmd command) error {
+	if len(cmd.arguments) != 0 {
+		return fmt.Errorf("get users handler does not take any arguments")
+	}
+
+	Users, err := s.db.GetUsers(context.Background())
+	if err != nil {
+		return fmt.Errorf("get users unsuccessful: %w", err)
+	}
+
+	for _, user := range Users {
+		if user.Name == s.cfg.CurrentUserName {
+			fmt.Printf("* %s (current)\n", user.Name)
+		} else {
+			fmt.Printf("* %s\n", user.Name)
+		}
 	}
 
 	return nil
