@@ -9,7 +9,7 @@ import (
 	"github.com/google/uuid"
 )
 
-func handlerCreateFeed(s *state, cmd command) error {
+func handlerAddFeed(s *state, cmd command) error {
 	if len(cmd.arguments) != 2 {
 		return fmt.Errorf("create feed handler takes two arguments")
 	}
@@ -35,6 +35,16 @@ func handlerCreateFeed(s *state, cmd command) error {
 		return err
 	}
 
-	fmt.Printf("%+v\n", createdFeed)
+	// fmt.Printf("%+v\n", createdFeed)
+	printFeed(createdFeed)
 	return nil
+}
+
+func printFeed(feed database.Feed) {
+	fmt.Printf("* ID:			%s\n", feed.ID)
+	fmt.Printf("* CreatedAt:			%s\n", feed.CreatedAt)
+	fmt.Printf("* UpdatedAt:			%s\n", feed.UpdatedAt)
+	fmt.Printf("* Name: 			%s\n", feed.Name)
+	fmt.Printf("* URL:			%s\n", feed.Url)
+	fmt.Printf("* UserID %s\n", feed.UserID)
 }

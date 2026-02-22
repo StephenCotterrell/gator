@@ -35,12 +35,13 @@ func main() {
 	cmds := commands{
 		commands: make(map[string]func(*state, command) error),
 	}
+
 	cmds.register("login", handlerLogin)
 	cmds.register("register", handlerRegister)
 	cmds.register("reset", handlerDeleteUsers)
 	cmds.register("users", handlerGetUsers)
 	cmds.register("agg", handlerAggregate)
-	cmds.register("addfeed", handlerCreateFeed)
+	cmds.register("addfeed", handlerAddFeed)
 
 	arguments := os.Args
 
