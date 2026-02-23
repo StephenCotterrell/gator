@@ -23,7 +23,7 @@ func handlerAddFeed(s *state, cmd command) error {
 	name := cmd.arguments[0]
 	url := cmd.arguments[1]
 
-	createdFeed, err := s.db.CreateFeed(context.Background(), database.CreateFeedParams{
+	feed, err := s.db.CreateFeed(context.Background(), database.CreateFeedParams{
 		ID:        uuid.New(),
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),
@@ -35,16 +35,39 @@ func handlerAddFeed(s *state, cmd command) error {
 		return err
 	}
 
-	// fmt.Printf("%+v\n", createdFeed)
-	printFeed(createdFeed)
+	printFeed(feed, user)
 	return nil
 }
 
-func printFeed(feed database.Feed) {
-	fmt.Printf("* ID:			%s\n", feed.ID)
+func printFeed(feed database.Feed, user database.User) {
+	fmt.Printf("* ID:				%s\n", feed.ID)
 	fmt.Printf("* CreatedAt:			%s\n", feed.CreatedAt)
 	fmt.Printf("* UpdatedAt:			%s\n", feed.UpdatedAt)
 	fmt.Printf("* Name: 			%s\n", feed.Name)
-	fmt.Printf("* URL:			%s\n", feed.Url)
-	fmt.Printf("* UserID %s\n", feed.UserID)
+	fmt.Printf("* URL:				%s\n", feed.Url)
+	fmt.Printf("* User Name:			%s\n", user.Name)
+}
+
+func handlerListFeeds(s *state, cmd command) error {
+	feeds, err := s.db.GetFeeds(context.Background())
+	if err != nil {
+		return err
+	}
+
+	if len(cmd.arguments) != 0 {
+		return fmt.Errorf("handler get feeds takes no arguments")
+	}
+
+	fmt.Printf("Found %d feeds:\n", len(feeds))
+
+	for _, feed := range feeds {
+		user, err := s.db.GetUserByUserID(context.Background(), feed.UserID)
+		if err != nil {
+			return fmt.Errorf("couldn't get user: %w", err)
+		}
+		printFeed(feed, user)
+		fmt.Println("==============================================================================")
+	}
+
+	return nil
 }

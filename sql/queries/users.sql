@@ -16,3 +16,6 @@ DELETE FROM users;
 
 -- name: GetUsers :many 
 SELECT * FROM users; 
+
+-- name: GetUserByUserID :one
+SELECT * FROM users WHERE id = $1 LIMIT 1;
