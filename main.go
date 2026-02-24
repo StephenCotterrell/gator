@@ -41,10 +41,10 @@ func main() {
 	cmds.register("reset", handlerDeleteUsers)
 	cmds.register("users", handlerGetUsers)
 	cmds.register("agg", handlerAggregate)
-	cmds.register("addfeed", handlerAddFeed)
+	cmds.register("addfeed", middlewareLoggedIn(handlerAddFeed))
 	cmds.register("feeds", handlerListFeeds)
-	cmds.register("follow", handlerFeedFollow)
-	cmds.register("following", handlerGetFollowing)
+	cmds.register("follow", middlewareLoggedIn(handlerFeedFollow))
+	cmds.register("following", middlewareLoggedIn(handlerGetFollowing))
 
 	arguments := os.Args
 

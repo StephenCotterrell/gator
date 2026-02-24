@@ -9,15 +9,9 @@ import (
 	"github.com/google/uuid"
 )
 
-func handlerAddFeed(s *state, cmd command) error {
+func handlerAddFeed(s *state, cmd command, user database.User) error {
 	if len(cmd.arguments) != 2 {
 		return fmt.Errorf("create feed handler takes two arguments")
-	}
-
-	currentUserName := s.cfg.CurrentUserName
-	user, err := s.db.GetUser(context.Background(), currentUserName)
-	if err != nil {
-		return err
 	}
 
 	name := cmd.arguments[0]
@@ -46,25 +40,25 @@ func handlerAddFeed(s *state, cmd command) error {
 		return err
 	}
 
-	printFeedFollow(feedFollow, feed, user)
+	printFeedFollow(feedFollow)
 	return nil
 }
 
 func printFeed(feed database.Feed, user database.User) {
-	fmt.Printf("* ID:				%s\n", feed.ID)
+	fmt.Printf("* ID:					%s\n", feed.ID)
 	fmt.Printf("* CreatedAt:			%s\n", feed.CreatedAt)
 	fmt.Printf("* UpdatedAt:			%s\n", feed.UpdatedAt)
-	fmt.Printf("* Name: 			%s\n", feed.Name)
-	fmt.Printf("* URL:				%s\n", feed.Url)
+	fmt.Printf("* Name: 				%s\n", feed.Name)
+	fmt.Printf("* URL:					%s\n", feed.Url)
 	fmt.Printf("* User Name:			%s\n", user.Name)
 }
 
-func printFeedFollow(feedFollow database.CreateFeedFollowRow, feed database.Feed, user database.User) {
-	fmt.Printf("* ID:				%s\n", feedFollow.ID)
+func printFeedFollow(feedFollow database.CreateFeedFollowRow) {
+	fmt.Printf("* ID:					%s\n", feedFollow.ID)
 	fmt.Printf("* CreatedAt:			%s\n", feedFollow.CreatedAt)
 	fmt.Printf("* UpdatedAt:			%s\n", feedFollow.UpdatedAt)
-	fmt.Printf("* UserID:			%s\n", feedFollow.UserID)
-	fmt.Printf("* FeedID: 			%s\n", feedFollow.FeedID)
+	fmt.Printf("* UserID:				%s\n", feedFollow.UserID)
+	fmt.Printf("* FeedID: 				%s\n", feedFollow.FeedID)
 	fmt.Printf("* Feed Name:			%s\n", feedFollow.FeedName)
 	fmt.Printf("* User Name:			%s\n", feedFollow.UserName)
 }
