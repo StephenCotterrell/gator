@@ -7,8 +7,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/StephenCotterrell/blogaggregator/internal/config"
-	"github.com/StephenCotterrell/blogaggregator/internal/database"
+	"github.com/StephenCotterrell/gator/internal/config"
+	"github.com/StephenCotterrell/gator/internal/database"
 	_ "github.com/lib/pq"
 )
 

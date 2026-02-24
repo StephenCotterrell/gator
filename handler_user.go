@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/StephenCotterrell/blogaggregator/internal/database"
+	"github.com/StephenCotterrell/gator/internal/database"
 	"github.com/google/uuid"
 )
 

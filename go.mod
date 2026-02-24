@@ -1,4 +1,4 @@
-module github.com/StephenCotterrell/blogaggregator
+module github.com/StephenCotterrell/gator
 
 go 1.25.6
 
