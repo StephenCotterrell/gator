@@ -54,6 +54,30 @@ func handlerGetFollowing(s *state, cmd command, user database.User) error {
 	return nil
 }
 
+func handlerFeedUnfollow(s *state, cmd command, user database.User) error {
+	if len(cmd.arguments) != 1 {
+		return fmt.Errorf("feed unfollow takes two arguments")
+	}
+
+	feedURL := cmd.arguments[0]
+	feeds, err := s.db.GetFeedsByURL(context.Background(), feedURL)
+	if err != nil {
+		return err
+	}
+
+	for _, feed := range feeds {
+		err := s.db.DeleteFeedFollow(context.Background(), database.DeleteFeedFollowParams{
+			UserID: user.ID,
+			FeedID: feed.ID,
+		})
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
 func printGetFeedFollows(feedFollows database.GetFeedFollowsForUserRow) {
 	fmt.Printf("ID:			%s\n", feedFollows.ID)
 	fmt.Printf("CreatedAt:		%s\n", feedFollows.CreatedAt)
