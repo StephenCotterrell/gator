@@ -22,15 +22,15 @@ func handlerRegister(s *state, cmd command) error {
 	name := cmd.arguments[0]
 	newUser, err := s.db.CreateUser(context.Background(), database.CreateUserParams{
 		ID:        uuid.New(),
-		CreatedAt: time.Now(),
-		UpdatedAt: time.Now(),
+		CreatedAt: time.Now().UTC(),
+		UpdatedAt: time.Now().UTC(),
 		Name:      name,
 	})
 	if err != nil {
 		return fmt.Errorf("error user already exists: %w", err)
 	}
 
-	fmt.Printf("user was registered:\n ID: %v\nCreatedAt: %v\nUpdatedAt: %v\nName: %s\n", newUser.ID, newUser.CreatedAt, newUser.UpdatedAt, newUser.Name)
+	fmt.Printf("user was registered:\nID: %v\nCreatedAt: %v\nUpdatedAt: %v\nName: %s\n", newUser.ID, newUser.CreatedAt, newUser.UpdatedAt, newUser.Name)
 
 	if err := s.cfg.SetUser(name); err != nil {
 		return fmt.Errorf("there was an error setting the user: %w", err)
