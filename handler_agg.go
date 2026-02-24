@@ -2,11 +2,14 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"time"
 
 	"github.com/StephenCotterrell/blogaggregator/internal/database"
+	"github.com/google/uuid"
+	"github.com/lib/pq"
 )
 
 func handlerAggregate(s *state, cmd command) error {
@@ -51,6 +54,33 @@ func scrapeFeed(s *state, feed database.Feed) {
 
 	for _, item := range feedData.Channel.Item {
 		fmt.Printf("Found post: %s\n", item.Title)
+		_, err := s.db.CreatePost(context.Background(), database.CreatePostParams{
+			ID:          uuid.New(),
+			CreatedAt:   time.Now().UTC(),
+			UpdatedAt:   time.Now().UTC(),
+			Title:       item.Title,
+			Url:         item.Link,
+			Description: item.Description,
+			PublishedAt: parseTimeHelper(item.PubDate),
+			FeedID:      feed.ID,
+		})
+		var pqErr *pq.Error
+		if errors.As(err, &pqErr) && pqErr.Code == "23505" {
+			break
+		}
+		if err != nil {
+			log.Printf("error creating post: %v", err)
+		}
 	}
 	log.Printf("Feed %s collected, %v posts found", feed.Name, len(feedData.Channel.Item))
+}
+
+func parseTimeHelper(dateStr string) time.Time {
+	layouts := []string{time.RFC822, time.RFC822Z, time.RFC1123, time.RFC1123Z}
+	for _, layout := range layouts {
+		if t, err := time.Parse(layout, dateStr); err == nil {
+			return t.UTC()
+		}
+	}
+	return time.Now().UTC()
 }

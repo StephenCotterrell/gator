@@ -46,6 +46,7 @@ func main() {
 	cmds.register("follow", middlewareLoggedIn(handlerFeedFollow))
 	cmds.register("following", middlewareLoggedIn(handlerGetFollowing))
 	cmds.register("unfollow", middlewareLoggedIn(handlerFeedUnfollow))
+	cmds.register("browse", middlewareLoggedIn(handlerBrowsePosts))
 
 	arguments := os.Args
 

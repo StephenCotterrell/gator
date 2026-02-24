@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/StephenCotterrell/blogaggregator/internal/database"
@@ -85,4 +86,45 @@ func handlerListFeeds(s *state, cmd command) error {
 	}
 
 	return nil
+}
+
+func handlerBrowsePosts(s *state, cmd command, user database.User) error {
+	var limit int32 = 2
+	if len(cmd.arguments) == 1 {
+		parsed, err := strconv.ParseInt(cmd.arguments[0], 10, 32)
+		if err != nil {
+			return err
+		}
+		limit = int32(parsed)
+	}
+
+	if len(cmd.arguments) > 1 {
+		return fmt.Errorf("handler browse posts takes either no argument or a single argument")
+	}
+
+	userPosts, err := s.db.GetPostsForUser(context.Background(), database.GetPostsForUserParams{
+		Name:  user.Name,
+		Limit: limit,
+	})
+	if err != nil {
+		return err
+	}
+
+	for _, post := range userPosts {
+		printPost(post)
+	}
+
+	return nil
+}
+
+func printPost(post database.Post) {
+	fmt.Println("===============================================")
+	fmt.Printf("ID: 		%s\n", post.ID)
+	fmt.Printf("CreatedAt: 		%s\n", post.CreatedAt)
+	fmt.Printf("UpdatedAt: 		%s\n", post.UpdatedAt)
+	fmt.Printf("Title: 		%s\n", post.Title)
+	fmt.Printf("Url: 		%s\n", post.Url)
+	fmt.Printf("Description: 		%s\n", post.Description)
+	fmt.Printf("PublishedAt: 		%s\n", post.PublishedAt)
+	fmt.Printf("FeedID: 		%s\n", post.FeedID)
 }
